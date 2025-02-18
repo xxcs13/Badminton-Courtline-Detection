@@ -1,9 +1,14 @@
 # Badminton-Courtline-Detection
 
-This project is motified based on [tennis-court-detection](https://github.com/gchlebus/tennis-court-detection)
+This project is motified based on [tennis-court-detection](https://github.com/gchlebus/tennis-court-detection).
+Original version is applicable to OpenCV 3.X, this version modifies some syntax and is applicable to OpenCV 4.X, and does not require installing conan, directly linking to the system's own OpenCV
 
-## Install CMake
-`$ sudo apt install cmake`
+## Install CMake & OpenCV
+```
+sudo apt update
+sudo apt install libopencv-dev
+sudo apt install cmake
+```
 
 ## Installation instructions
 ```
