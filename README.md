@@ -1,43 +1,62 @@
-# Badminton-Courtline-Detection
+# Badminton Court-Line Detection
 
-This project is motified based on [tennis-court-detection](https://github.com/gchlebus/tennis-court-detection).
-Original version is applicable to **OpenCV 3.X**, this version modifies some syntax and is applicable to **OpenCV 4.X**, and **does not require installing conan**, directly linking to the system's own OpenCV
+Badminton court-line detection in C++ using OpenCV 4.x. The project detects line pixels, extracts candidate lines, and fits a full- or half-court model to an image or a selected video frame.
 
-## Install CMake & OpenCV
+Adapted from [gchlebus/tennis-court-detection](https://github.com/gchlebus/tennis-court-detection), with badminton court models and OpenCV 4.x compatibility. OpenCV is linked from the system installation; Conan is not required.
+
+## Project structure
+
+```text
+.
+|-- app/              # Command-line entry point (main.cpp)
+|-- bindings/         # C wrapper for the line-pixel detector
+|-- include/          # C++ headers
+|-- src/              # Detection, court fitting, geometry, and utilities
+|-- docs/
+|   `-- usage.md      # Arguments and current behavior
+|-- CMakeLists.txt    # Builds the detect executable
+|-- build.sh          # Original build helper (recreates build/)
+`-- README.md
 ```
+
+The existing `TennisCourtModel` and `TennisCourtFitter` names are retained from the original implementation. The wrapper source is included in the executable; this build does not produce a separate shared library.
+
+## Build
+
+Requirements: CMake 3.16 or newer, a C++11 compiler, and OpenCV 4.x development files. The fitter contains OpenMP directives and includes `omp.h`; use a toolchain that provides that header. The current CMake configuration does not explicitly enable OpenMP.
+
+On Ubuntu/Debian:
+
+```sh
 sudo apt update
-sudo apt install libopencv-dev
-sudo apt install cmake
+sudo apt install build-essential cmake libopencv-dev
+git clone https://github.com/xxcs13/Badminton-Courtline-Detection.git
+cd Badminton-Courtline-Detection
+cmake -S . -B build
+cmake --build build
 ```
 
-## Installation instructions
-```
-./build.sh
-```
-or
-```
-mkdir build && cd build
-cmake ..
-cmake --build .
+If CMake cannot locate OpenCV, pass `-DOpenCV_DIR=/path/to/opencv/cmake` when configuring.
+
+Alternatively, run `sh build.sh` from the repository root. This original helper deletes and recreates `build/` on every run.
+
+## Run
+
+Run from the repository root with your own input image or video; sample media is not included.
+
+```sh
+# Full court, white lines, display the result
+./build/detect -i /path/to/court.png -f -p 16 white
+
+# Half court, yellow lines, display the result
+./build/detect -i /path/to/court.png -h -p 16 yellow
+
+# Full court, selected frame from a video
+./build/detect -v /path/to/match.mp4 -f -p 16 white
 ```
 
-## Usage
-```
-./detect -i image/court.png -f -p 16 white image/tmp.txt
-```
-### Descriptions of usage(Descriptions can be found while command is imcomplete)
-```
-./detect input_format input_path court_type num_threads color_format [output_path]
+The current program opens an OpenCV result window, so a graphical environment is needed. Video mode reads frame index **300**. The optional output-file argument has an existing indexing issue; see [usage and current limitations](docs/usage.md) before using coordinate export.
 
-        input_format:  -i input an image file.
-                       -v input an video file.
-          input_path:  path to an input file.
-          court_type:  -f input full court image.
-                       -h input half court image.
-         num_threads:  -p num_of_threads
-        color_format:  color of court line.
-         output_path:  path to an output file where the xy court point coordinates will be written.
-                         This argument is optional. If not present, then a window with the result will be opened.
+## Acknowledgments
 
-```
-
+Based on the court detection work in [gchlebus/tennis-court-detection](https://github.com/gchlebus/tennis-court-detection). Original author and copyright notices are preserved in the source files.
